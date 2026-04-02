@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AVL Tree Gaming Leaderboard</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#f5f5f4;color:#1c1c1a;min-height:100vh}
+
+  /* Header */
+  .header{background:#fff;border-bottom:1px solid #e5e5e3;padding:16px 24px;display:flex;align-items:center;gap:16px}
+  .header h1{font-size:20px;font-weight:600;flex:1}
+  .header span{font-size:12px;color:#888;background:#f5f5f4;padding:4px 10px;border-radius:20px;border:1px solid #e5e5e3}
+
+  /* Stats bar */
+  .stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 24px;background:#fff;border-bottom:1px solid #e5e5e3}
+  .stat{background:#f9f9f8;border-radius:10px;padding:12px 16px;border:1px solid #ebebeb}
+  .stat-label{font-size:11px;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+  .stat-value{font-size:22px;font-weight:600;color:#1c1c1a}
+
+  /* Main layout */
+  .main{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 130px)}
+
+  /* Sidebar */
+  .sidebar{border-right:1px solid #e5e5e3;background:#fff;display:flex;flex-direction:column;overflow-y:auto}
+  .tab-bar{display:flex;border-bottom:1px solid #e5e5e3;background:#fafaf9}
+  .tab{flex:1;padding:11px 0;font-size:12px;font-weight:500;color:#888;cursor:pointer;text-align:center;border-bottom:2px solid transparent;transition:all .15s}
+  .tab:hover{color:#1c1c1a;background:#f5f5f4}
+  .tab.active{color:#1c1c1a;border-bottom-color:#1c1c1a;background:#fff}
+  .panel-content{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .mode-panel{display:none;flex-direction:column;gap:10px}
+  .mode-panel.active{display:flex}
+
+  .form-group{display:flex;flex-direction:column;gap:5px}
+  .form-group label{font-size:12px;color:#666;font-weight:500}
+  .form-group input{font-size:13px;padding:8px 12px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#1c1c1a;width:100%;transition:border .15s}
+  .form-group input:focus{outline:none;border-color:#999}
+  .form-group input::placeholder{color:#bbb}
+
+  .btn{padding:9px 14px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#1c1c1a;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;width:100%;text-align:center}
+  .btn:hover{background:#f5f5f4}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:#1c64f2;border-color:#1c64f2;color:#fff}
+  .btn-primary:hover{background:#1a56db}
+  .btn-danger{background:#e02424;border-color:#e02424;color:#fff}
+  .btn-danger:hover{background:#c81e1e}
+  .btn-warning{background:#d97706;border-color:#d97706;color:#fff}
+  .btn-warning:hover{background:#b45309}
+  .btn-success{background:#057a55;border-color:#057a55;color:#fff}
+  .btn-success:hover{background:#046c4e}
+  .btn-seed{background:#7e3af2;border-color:#7e3af2;color:#fff}
+  .btn-seed:hover{background:#6c2bd9}
+
+  .divider{height:1px;background:#f0f0ee;margin:4px 0}
+  .section-title{font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+
+  .search-result{padding:14px;background:#f9f9f8;border-radius:8px;border:1px solid #ebebeb;font-size:13px;display:none;line-height:1.7}
+  .search-result.show{display:block}
+  .result-name{font-size:15px;font-weight:600;margin-bottom:4px}
+  .result-row{display:flex;justify-content:space-between;color:#555}
+  .result-row strong{color:#1c1c1a}
+
+  /* Board */
+  .board{padding:20px;overflow-y:auto;background:#f5f5f4}
+  .board-controls{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .board-controls input[type=text]{flex:1;font-size:13px;padding:8px 12px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#1c1c1a}
+  .board-controls input[type=text]:focus{outline:none;border-color:#999}
+  .topn-wrap{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:6px 10px}
+  .topn-wrap label{font-size:12px;color:#888}
+  .topn-wrap input{width:44px;font-size:13px;font-weight:600;border:none;background:transparent;color:#1c1c1a;text-align:center}
+  .topn-wrap input:focus{outline:none}
+
+  .table-wrap{background:#fff;border-radius:12px;border:1px solid #e5e5e3;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead{background:#fafaf9}
+  th{text-align:left;padding:10px 14px;font-size:11px;font-weight:600;color:#888;border-bottom:1px solid #ebebeb;text-transform:uppercase;letter-spacing:.04em}
+  td{padding:11px 14px;border-bottom:1px solid #f0f0ee;color:#1c1c1a;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fafaf9}
+  tr{transition:background .1s}
+
+  .rank-badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:700}
+  .rank-1{background:#fef3c7;color:#92400e}
+  .rank-2{background:#e5e7eb;color:#374151}
+  .rank-3{background:#fde8d8;color:#9a3412}
+  .rank-n{background:#f3f4f6;color:#6b7280}
+  .top1-row td{background:#fffbeb !important}
+  .top2-row td{background:#f9fafb !important}
+  .top3-row td{background:#fff7f5 !important}
+
+  .player-name{font-weight:600;color:#1c1c1a}
+  .player-id{font-size:11px;color:#bbb;margin-left:4px}
+  .country-tag{font-size:12px;color:#555;background:#f3f4f6;padding:2px 8px;border-radius:20px}
+
+  .score-wrap{display:flex;align-items:center;gap:8px}
+  .score-bar{height:5px;background:#e5e7eb;border-radius:3px;flex:1;overflow:hidden;min-width:40px}
+  .score-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#3b82f6,#6366f1);transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .score-num{font-size:13px;font-weight:600;color:#1c1c1a;min-width:52px;text-align:right}
+
+  /* Empty state */
+  .empty{text-align:center;padding:60px 20px;color:#aaa;font-size:14px}
+  .empty-icon{font-size:40px;margin-bottom:12px;opacity:.4}
+
+  /* Toast */
+  .toast{position:fixed;bottom:20px;right:20px;padding:12px 18px;background:#1c1c1a;border-radius:10px;font-size:13px;color:#fff;opacity:0;transform:translateY(10px);transition:all .2s;pointer-events:none;z-index:999;max-width:280px}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .toast.success{background:#057a55}
+  .toast.error{background:#e02424}
+  .toast.info{background:#1c64f2}
+
+  /* Scrollbar */
+  ::-webkit-scrollbar{width:5px;height:5px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#ddd;border-radius:3px}
+
+  /* Responsive */
+  @media(max-width:700px){
+    .main{grid-template-columns:1fr;height:auto}
+    .sidebar{border-right:none;border-bottom:1px solid #e5e5e3;max-height:420px}
+    .stats-bar{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>🎮 Gaming Leaderboard</h1>
+  <span>AVL Tree · Live Rankings</span>
+</div>
+
+<!-- Stats -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-label">Total players</div>
+    <div class="stat-value" id="s-total">0</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Top score</div>
+    <div class="stat-value" id="s-top">—</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Countries</div>
+    <div class="stat-value" id="s-countries">0</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Tree height</div>
+    <div class="stat-value" id="s-height">0</div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="tab-bar">
+      <div class="tab active" onclick="setTab('add')">Add</div>
+      <div class="tab" onclick="setTab('update')">Update</div>
+      <div class="tab" onclick="setTab('search')">Search</div>
+      <div class="tab" onclick="setTab('delete')">Delete</div>
+    </div>
+
+    <div class="panel-content">
+
+      <!-- Add -->
+      <div id="tab-add" class="mode-panel active">
+        <div class="section-title">Add new player</div>
+        <div class="form-group">
+          <label>Player ID</label>
+          <input id="add-id" type="number" placeholder="e.g. 101"/>
+        </div>
+        <div class="form-group">
+          <label>Name</label>
+          <input id="add-name" type="text" placeholder="e.g. Alice"/>
+        </div>
+        <div class="form-group">
+          <label>Country</label>
+          <input id="add-country" type="text" placeholder="e.g. India"/>
+        </div>
+        <div class="form-group">
+          <label>Points</label>
+          <input id="add-pts" type="number" placeholder="e.g. 1500"/>
+        </div>
+        <button class="btn btn-primary" onclick="addPlayer()">Add player</button>
+      </div>
+
+      <!-- Update -->
+      <div id="tab-update" class="mode-panel">
+        <div class="section-title">Update score</div>
+        <div class="form-group">
+          <label>Player ID</label>
+          <input id="upd-id" type="number" placeholder="e.g. 101"/>
+        </div>
+        <div class="form-group">
+          <label>Add points (can be negative)</label>
+          <input id="upd-pts" type="number" placeholder="e.g. 200"/>
+        </div>
+        <button class="btn btn-warning" onclick="updateScore()">Update score</button>
+      </div>
+
+      <!-- Search -->
+      <div id="tab-search" class="mode-panel">
+        <div class="section-title">Search player</div>
+        <div class="form-group">
+          <label>Player ID</label>
+          <input id="srch-id" type="number" placeholder="e.g. 101"/>
+        </div>
+        <button class="btn btn-success" onclick="searchPlayer()">Search</button>
+        <div class="search-result" id="search-result"></div>
+      </div>
+
+      <!-- Delete -->
+      <div id="tab-delete" class="mode-panel">
+        <div class="section-title">Delete player</div>
+        <div class="form-group">
+          <label>Player ID</label>
+          <input id="del-id" type="number" placeholder="e.g. 101"/>
+        </div>
+        <button class="btn btn-danger" onclick="deletePlayer()">Delete player</button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-title">Demo data</div>
+      <button class="btn btn-seed" onclick="seedData()">Load sample players</button>
+      <button class="btn" onclick="clearAll()">Clear all players</button>
+    </div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="board">
+    <div class="board-controls">
+      <input type="text" id="filter-input" placeholder="Filter by name or country..." oninput="getRanks()"/>
+      <div class="topn-wrap">
+        <label>Top</label>
+        <input type="number" id="topn" value="10" min="1" max="9999" oninput="getRanks()"/>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Player ID</th>
+            <th>Player</th>
+            <th>Country</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+      <div class="empty" id="empty-msg">
+        <div class="empty-icon">🏆</div>
+        No players yet — add one on the left or load sample data!
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── AVL Tree Implementation (mirrors Java logic) ────────────────────────────
+
+class Player {
+  constructor(id, name, country, points) {
+    this.playerId = id;
+    this.name     = name;
+    this.country  = country;
+    this.points   = points;
+  }
+}
+
+class Node {
+  constructor(player) {
+    this.player = player;
+    this.left   = null;
+    this.right  = null;
+    this.height = 1;
+  }
+}
+
+class AVLTree {
+  height(n)   { return n ? n.height : 0; }
+  getBalance(n) { return n ? this.height(n.left) - this.height(n.right) : 0; }
+
+  // Compare: order by points ASC, then playerId ASC (so highest points = rightmost)
+  compare(a, b) {
+    if (a.points !== b.points) return a.points - b.points;
+    return a.playerId - b.playerId;
+  }
+
+  updateHeight(n) {
+    n.height = 1 + Math.max(this.height(n.left), this.height(n.right));
+  }
+
+  rightRotate(y) {
+    let x = y.left, T2 = x.right;
+    x.right = y; y.left = T2;
+    this.updateHeight(y); this.updateHeight(x);
+    return x;
+  }
+
+  leftRotate(x) {
+    let y = x.right, T2 = y.left;
+    y.left = x; x.right = T2;
+    this.updateHeight(x); this.updateHeight(y);
+    return y;
+  }
+
+  insert(node, player) {
+    if (!node) return new Node(player);
+    if (this.compare(player, node.player) < 0)
+      node.left = this.insert(node.left, player);
+    else
+      node.right = this.insert(node.right, player);
+
+    this.updateHeight(node);
+    let b = this.getBalance(node);
+
+    // LL
+    if (b > 1 && this.compare(player, node.left.player) < 0)
+      return this.rightRotate(node);
+    // RR
+    if (b < -1 && this.compare(player, node.right.player) > 0)
+      return this.leftRotate(node);
+    // LR
+    if (b > 1 && this.compare(player, node.left.player) > 0) {
+      node.left = this.leftRotate(node.left);
+      return this.rightRotate(node);
+    }
+    // RL
+    if (b < -1 && this.compare(player, node.right.player) < 0) {
+      node.right = this.rightRotate(node.right);
+      return this.leftRotate(node);
+    }
+    return node;
+  }
+
+  minValueNode(node) {
+    let cur = node;
+    while (cur.left) cur = cur.left;
+    return cur;
+  }
+
+  delete(root, player) {
+    if (!root) return root;
+    if (this.compare(player, root.player) < 0)
+      root.left = this.delete(root.left, player);
+    else if (this.compare(player, root.player) > 0)
+      root.right = this.delete(root.right, player);
+    else {
+      if (!root.left || !root.right) {
+        root = root.left || root.right || null;
+      } else {
+        let temp = this.minValueNode(root.right);
+        root.player = temp.player;
+        root.right  = this.delete(root.right, temp.player);
+      }
+    }
+    if (!root) return root;
+    this.updateHeight(root);
+    let b = this.getBalance(root);
+
+    if (b > 1 && this.getBalance(root.left) >= 0)  return this.rightRotate(root);
+    if (b > 1 && this.getBalance(root.left) < 0)   { root.left = this.leftRotate(root.left); return this.rightRotate(root); }
+    if (b < -1 && this.getBalance(root.right) <= 0) return this.leftRotate(root);
+    if (b < -1 && this.getBalance(root.right) > 0)  { root.right = this.rightRotate(root.right); return this.leftRotate(root); }
+    return root;
+  }
+
+  // Linear search by playerId (O(n), traverses whole tree)
+  search(root, id) {
+    if (!root) return null;
+    if (root.player.playerId === id) return root;
+    return this.search(root.left, id) || this.search(root.right, id);
+  }
+
+  // Reverse inorder → highest points first
+  toSortedDesc(node, arr) {
+    if (!node) return;
+    this.toSortedDesc(node.right, arr);
+    arr.push(node.player);
+    this.toSortedDesc(node.left, arr);
+  }
+
+  // Inorder → lowest points first
+  toSortedAsc(node, arr) {
+    if (!node) return;
+    this.toSortedAsc(node.left, arr);
+    arr.push(node.player);
+    this.toSortedAsc(node.right, arr);
+  }
+
+  // Number of nodes
+  size(node) {
+    if (!node) return 0;
+    return 1 + this.size(node.left) + this.size(node.right);
+  }
+
+  // Rank of a player (1 = highest)
+  getRank(root, target) {
+    let sorted = [];
+    this.toSortedDesc(root, sorted);
+    let idx = sorted.findIndex(p => p.playerId === target.playerId);
+    return idx >= 0 ? idx + 1 : -1;
+  }
+
+  // Tree height
+  treeHeight(node) { return this.height(node); }
+}
+
+// ─── App State ───────────────────────────────────────────────────────────────
+let avl    = new AVLTree();
+let root   = null;
+let idSet  = new Set();   // fast duplicate check
+
+// ─── Tab Switching ────────────────────────────────────────────────────────────
+function setTab(name) {
+  const tabs   = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.mode-panel');
+  const names  = ['add','update','search','delete'];
+  tabs.forEach((t,i)  => t.classList.toggle('active', names[i] === name));
+  panels.forEach(p    => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('search-result').classList.remove('show');
+}
+
+// ─── Toast ────────────────────────────────────────────────────────────────────
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = 'toast'; }, 2500);
+}
+
+// ─── Operations ───────────────────────────────────────────────────────────────
+
+function addPlayer() {
+  const id = parseInt(document.getElementById('add-id').value);
+  const name = document.getElementById('add-name').value;
+  const country = document.getElementById('add-country').value;
+  const pts = parseInt(document.getElementById('add-pts').value);
+
+  fetch("http://localhost:8080/add", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      playerId: id,
+      name: name,
+      country: country,
+      points: pts
+    })
+  })
+  .then(() => {
+    toast("Player added", "success");
+    getRanks();
+ 	// 🔥 CLEAR INPUTS
+    document.getElementById('add-id').value = "";
+    document.getElementById('add-name').value = "";
+    document.getElementById('add-country').value = "";
+    document.getElementById('add-pts').value = "";
+  });
+}
+
+
+function updateScore() {
+	  const id = document.getElementById('upd-id').value;
+	  const pts = document.getElementById('upd-pts').value;
+
+	  fetch(`http://localhost:8080/update/${id}/${pts}`, {
+	    method: "PUT"
+	  })
+	  .then(() => {
+	    toast("Updated", "success");
+	    getRanks();
+	 	// 🔥 CLEAR INPUTS
+	    document.getElementById('upd-id').value = "";
+	    document.getElementById('upd-pts').value = "";
+	  });
+	}
+
+function deletePlayer() {
+	  const id = document.getElementById('del-id').value;
+
+	  fetch(`http://localhost:8080/delete/${id}`, {
+	    method: "DELETE"
+	  })
+	  .then(() => {
+	    toast("Deleted", "success");
+	    getRanks();
+	     // 🔥 CLEAR INPUT
+	    document.getElementById('del-id').value = "";
+	  });
+	}
+	
+function searchPlayer() {
+	  const id = document.getElementById('srch-id').value;
+
+	  fetch(`http://localhost:8080/search/${id}`)
+	  .then(res => res.json())
+	  .then(p => {
+
+	    const el = document.getElementById('search-result');
+
+	    if (!p || !p.name) {
+	      el.innerHTML = "<span style='color:red'>Player not found</span>";
+	    } else {
+	      el.innerHTML = `
+	        <div><b>${p.name}</b></div>
+	        <div>ID: ${p.playerId}</div>
+	        <div>Country: ${p.country}</div>
+	        <div>Points: ${p.points}</div>
+	      `;
+	    }
+
+	    el.classList.add('show');
+
+	    // clear input
+	    document.getElementById('srch-id').value = "";
+	  });
+	}
+
+function clearAll() {
+	  fetch("http://localhost:8080/clear", {
+	    method: "DELETE"
+	  })
+	  .then(() => {
+	    toast("All players cleared", "success");
+	    getRanks();
+	  });
+	}
+
+function loadHeight() {
+	  fetch("http://localhost:8080/height")
+	  .then(res => res.text())
+	  .then(h => {
+	    document.getElementById('s-height').textContent = h;
+	  });
+	}
+
+
+function getRanks() {
+	  fetch("http://localhost:8080/ranks")
+	  .then(res => res.json())
+	  .then(data => {
+	    renderTableFromBackend(data);
+	    updateStatsFromBackend(data);
+	    loadHeight();
+	  });
+	}
+// ─── Render Table ─────────────────────────────────────────────────────────────
+function renderTableFromBackend(arr) {
+
+  const tbody = document.getElementById('board-body');
+  const emptyEl = document.getElementById('empty-msg');
+
+  const filter = document.getElementById('filter-input').value.toLowerCase();
+  const topN = parseInt(document.getElementById('topn').value) || 10;
+
+  // 🔥 FILTER (SEARCH BAR)
+  if (filter) {
+    arr = arr.filter(p =>
+      p.name.toLowerCase().includes(filter) ||
+      p.country.toLowerCase().includes(filter)
+    );
+  }
+
+  // 🔥 TOP N
+  arr = arr.slice(0, topN);
+
+  if (!arr.length) {
+    tbody.innerHTML = '';
+    emptyEl.style.display = 'block';
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+
+  tbody.innerHTML = arr.map((p, i) => `
+    <tr>
+		  <td>${i + 1}</td>
+		  <td>${p.playerId}</td>
+		  <td>${p.name}</td>
+		  <td>${p.country}</td>
+		  <td>${p.points}</td>
+    </tr>
+  `).join('');
+}
+
+// ─── Update Stats Bar ─────────────────────────────────────────────────────────
+function updateStatsFromBackend(arr) {
+  document.getElementById('s-total').textContent = arr.length;
+
+  document.getElementById('s-top').textContent =
+    arr.length ? arr[0].points : "—";
+
+  document.getElementById('s-countries').textContent =
+    new Set(arr.map(p => p.country)).size;
+
+  document.getElementById('s-height').textContent = "-"; // backend needed
+}
+
+// ─── Seed Demo Data ───────────────────────────────────────────────────────────
+function seedData() {
+  const players = [
+    {playerId:1111,name:"Arjun",country:"India",points:4200},
+    {playerId:2222,name:"Mei Lin",country:"China",points:3800},
+    {playerId:3333,name:"Carlos",country:"Mexico",points:3500},
+    {playerId:4444,name:"Emma",country:"Ireland",points:3300},
+    {playerId:5555,name:"Yuki",country:"Japan",points:3000}
+  ];
+
+  players.forEach(p => {
+    fetch("http://localhost:8080/add", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(p)
+    });
+  });
+
+  setTimeout(() => {
+    getRanks();
+    toast("Sample data loaded", "success");
+  }, 500);
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Allow Enter key on inputs
+document.querySelectorAll('input').forEach(inp => {
+  inp.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const panel = inp.closest('.mode-panel');
+    if (!panel) return;
+    const btn = panel.querySelector('.btn');
+    if (btn) btn.click();
+  });
+});
+
+// Initial render
+getRanks();
+</script>
+</body>
+</html>
