@@ -445,7 +445,7 @@ function addPlayer() {
   const country = document.getElementById('add-country').value;
   const pts = parseInt(document.getElementById('add-pts').value);
 
-  fetch("http://localhost:8080/add", {
+  fetch("/add", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({
@@ -471,7 +471,7 @@ function updateScore() {
 	  const id = document.getElementById('upd-id').value;
 	  const pts = document.getElementById('upd-pts').value;
 
-	  fetch(`http://localhost:8080/update/${id}/${pts}`, {
+	  fetch(`/update/${id}/${pts}`, {
 	    method: "PUT"
 	  })
 	  .then(() => {
@@ -486,7 +486,7 @@ function updateScore() {
 function deletePlayer() {
 	  const id = document.getElementById('del-id').value;
 
-	  fetch(`http://localhost:8080/delete/${id}`, {
+	  fetch(`/delete/${id}`, {
 	    method: "DELETE"
 	  })
 	  .then(() => {
@@ -500,7 +500,7 @@ function deletePlayer() {
 function searchPlayer() {
 	  const id = document.getElementById('srch-id').value;
 
-	  fetch(`http://localhost:8080/search/${id}`)
+	  fetch(`/search/${id}`)
 	  .then(res => res.json())
 	  .then(p => {
 
@@ -525,7 +525,7 @@ function searchPlayer() {
 	}
 
 function clearAll() {
-	  fetch("http://localhost:8080/clear", {
+	  fetch("/clear", {
 	    method: "DELETE"
 	  })
 	  .then(() => {
@@ -535,7 +535,7 @@ function clearAll() {
 	}
 
 function loadHeight() {
-	  fetch("http://localhost:8080/height")
+	  fetch("/height")
 	  .then(res => res.text())
 	  .then(h => {
 	    document.getElementById('s-height').textContent = h;
@@ -544,7 +544,7 @@ function loadHeight() {
 
 
 function getRanks() {
-	  fetch("http://localhost:8080/ranks")
+	  fetch("/ranks")
 	  .then(res => res.json())
 	  .then(data => {
 	    renderTableFromBackend(data);
@@ -615,7 +615,7 @@ function seedData() {
   ];
 
   players.forEach(p => {
-    fetch("http://localhost:8080/add", {
+    fetch("/add", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body: JSON.stringify(p)
