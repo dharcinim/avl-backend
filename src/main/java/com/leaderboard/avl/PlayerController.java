@@ -7,8 +7,9 @@ import java.util.*;
 @CrossOrigin
 public class PlayerController {
 
-	static AVLTree tree = new AVLTree();
-	static Node root = null;
+
+    private static final AVLTree tree = new AVLTree();
+    private static Node root = null;
 
    
 	
@@ -52,18 +53,22 @@ public String addPlayer(@RequestBody Player p) {
 @PutMapping("/update/{id}/{points}")
 public String update(@PathVariable int id, @PathVariable int points) {
 
+    if (points <= 0)
+        return "Points must be positive";
+
     Node node = tree.search(root, id);
 
     if (node == null)
         return "Player not found";
 
-    // Preserve the original Player object
+
     Player player = node.player;
 
-    // Remove player using the old score
+    if (player.points > Integer.MAX_VALUE - points)
+        return "Points limit exceeded";
+
     root = tree.delete(root, player);
 
-    // Increase player points
     player.points += points;
 
     // Insert again with updated points

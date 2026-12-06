@@ -12,10 +12,14 @@ public class AVLTree {
         return n == null ? 0 : height(n.left) - height(n.right);
     }
 
+
     int compare(Player a, Player b) {
         if (a.playerId == b.playerId) return 0;
-        if (a.points != b.points) return a.points - b.points;
-        return a.playerId - b.playerId;
+
+        if (a.points != b.points)
+            return Integer.compare(a.points, b.points);
+
+        return Integer.compare(a.playerId, b.playerId);
     }
 
    
