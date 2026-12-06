@@ -18,18 +18,49 @@ public class AVLTree {
         return a.playerId - b.playerId;
     }
 
-    Node insert(Node node, Player player) {
-        if (node == null) return new Node(player);
+   
+    
+Node insert(Node node, Player player) {
+    if (node == null)
+        return new Node(player);
 
-        if (compare(player, node.player) < 0)
-            node.left = insert(node.left, player);
-        else
-            node.right = insert(node.right, player);
+    if (compare(player, node.player) < 0)
+        node.left = insert(node.left, player);
+    else
+        node.right = insert(node.right, player);
 
-        node.height = 1 + Math.max(height(node.left), height(node.right));
+    // Update height
+    node.height = 1 + Math.max(
+        height(node.left),
+        height(node.right)
+    );
 
-        return node; // rotations can be added (you already have them)
+    // Check balance factor
+    int balance = getBalance(node);
+
+    // LL Case
+    if (balance > 1 && compare(player, node.left.player) < 0)
+        return rightRotate(node);
+
+    // RR Case
+    if (balance < -1 && compare(player, node.right.player) > 0)
+        return leftRotate(node);
+
+    // LR Case
+    if (balance > 1 && compare(player, node.left.player) > 0) {
+        node.left = leftRotate(node.left);
+        return rightRotate(node);
     }
+
+    // RL Case
+    if (balance < -1 && compare(player, node.right.player) < 0) {
+        node.right = rightRotate(node.right);
+        return leftRotate(node);
+    }
+
+    return node;
+}
+
 
     Node search(Node root, int id) {
         if (root == null) return null;
