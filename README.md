@@ -1,4 +1,4 @@
-#AVL – Gaming Leaderboard
+# AVL – Gaming Leaderboard
 
 A Java-based backend application that manages gaming player records and leaderboard rankings using an AVL Tree data structure.
 
