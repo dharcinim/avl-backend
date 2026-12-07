@@ -1,38 +1,58 @@
 AVL – Gaming Leaderboard
 
-A Java-based backend application for managing gaming player records and leaderboard rankings.
+A Java-based backend application that manages gaming player records and leaderboard rankings using an AVL Tree data structure.
 
-Features
+## Features
 
-- Player Management – Create, Read, Update and Delete player records.
-- Search Players – Find players using search functionality.
-- View Leaderboard – Retrieve player rankings.
-- Top N Players – Display the top-ranked players.
-- Ranking Management – Manage and retrieve leaderboard information.
+- Player Management – Add, search, update and delete player records.
+- AVL Tree Implementation – Maintain a self-balancing Binary Search Tree.
+- Leaderboard Rankings – Display players in descending order of points.
+- Player Search – Search players using unique Player IDs.
+- Score Management – Update player points with validation.
+- Duplicate ID Prevention – Prevent duplicate player records.
+- Tree Height – Retrieve the current AVL Tree height.
+- Clear Leaderboard – Remove all player records.
 
-Technologies Used
+## Technologies Used
 
 - Java
 - Spring Boot
 - Maven
 - REST APIs
+- AVL Tree
 - Docker
-- Render (Deployment)
+- Render
 
-Live Deployment
+## API Endpoints
 
-https://avl-backend-1.onrender.com
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /add | Add a player |
+| GET | /search/{id} | Search player by ID |
+| GET | /ranks | Get leaderboard rankings |
+| GET | /height | Get AVL Tree height |
+| PUT | /update/{id}/{points} | Update player points |
+| DELETE | /delete/{id} | Delete a player |
+| DELETE | /clear | Clear all players |
 
-GitHub Repository
+## Live Deployment
+
+https://avl-backend-pl7a.onrender.com
+
+## GitHub Repository
 
 https://github.com/dharcinim/avl-backend
 
-Project Objective
+## Project Objective
 
-The objective of this project is to develop a backend system that manages gaming player information and provides leaderboard rankings through REST API endpoints.
+The objective of this project is to develop a backend system for managing gaming player information and leaderboard rankings while applying AVL Tree concepts such as insertion, deletion and tree balancing.
 
-Developer
+## Note
 
-Dharcini 
+Player records are currently maintained in memory and are not persisted in a database. Data is cleared when the application restarts.
+
+## Developer
+
+**Dharcini**
 
 GitHub: https://github.com/dharcinim
